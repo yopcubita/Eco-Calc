@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>EcoCalc — Ahorro de Energía</title>
+		<style>
+			:root{
+				--emerald: #2e7d32;
+				--white: #ffffff;
+				--muted: #f4f6f7;
+				--soft-gray: #e9ecef;
+				--glass-bg: rgba(255,255,255,0.06);
+				--glass-border: rgba(255,255,255,0.12);
+				--text-strong: rgba(0,0,0,0.85);
+			}
+			*{box-sizing:border-box}
+			html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color:var(--text-strong)}
+			body{
+				display:flex;align-items:center;justify-content:center;
+				background:linear-gradient(160deg,#e8f5e9 0%, #ffffff 40%);
+				padding:32px;
+			}
+
+			.container{
+				width:100%;max-width:1100px;
+				background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.6));
+				border-radius:16px;
+				padding:32px;
+				box-shadow: 0 8px 32px rgba(46,125,50,0.08);
+				backdrop-filter: blur(8px) saturate(120%);
+				border: 1px solid var(--glass-border);
+			}
+
+			header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+			.brand{display:flex;align-items:center;gap:12px}
+			.logo{
+				width:56px;height:56px;border-radius:12px;background:var(--emerald);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:0 4px 14px rgba(46,125,50,0.18)
+			}
+			.site-title{font-size:20px;font-weight:700}
+
+			main{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:start}
+
+			/* Hero */
+			.hero{
+				padding:28px;border-radius:12px;background:linear-gradient(180deg, rgba(46,125,50,0.06), rgba(255,255,255,0.02));
+			}
+			.hero h1{margin:0 0 12px 0;font-size:28px;color:var(--emerald)}
+			.hero p{margin:0 0 18px 0;color:#374151}
+			.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+
+			.btn{background:var(--emerald);color:var(--white);border:none;padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+			.btn.secondary{background:transparent;color:var(--emerald);border:1px solid var(--emerald)}
+
+			/* Calculator panel */
+			.panel{
+				padding:20px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.72));border:1px solid var(--soft-gray);
+			}
+			.panel h3{margin:0 0 12px 0}
+			.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+			.field{display:flex;flex-direction:column}
+			label{font-size:13px;color:#374151;margin-bottom:6px}
+			input[type="number"]{padding:10px;border-radius:8px;border:1px solid var(--soft-gray);background:transparent}
+			.full{grid-column:1/-1}
+
+			.result{margin-top:14px;padding:12px;border-radius:10px;background:linear-gradient(90deg,#f8fdf8,#ffffff);border:1px solid #e6f4ea}
+
+			footer{margin-top:20px;text-align:center;color:#6b7280;font-size:13px}
+
+			/* Responsive */
+			@media (max-width:900px){
+				main{grid-template-columns:1fr;}
+				.grid{grid-template-columns:1fr 1fr}
+			}
+			@media (max-width:520px){
+				.grid{grid-template-columns:1fr}
+			}
+
+			.assumptions{font-size:12px;color:#374151;opacity:0.9;margin-top:10px}
+			.note{font-size:12px;color:#475569}
+		</style>
+	</head>
+	<body>
+		<div class="container">
+			<header>
+				<div class="brand">
+					<div class="logo">EC</div>
+					<div>
+						<div class="site-title">EcoCalc</div>
+						<div style="font-size:12px;color:#4b5563">Estimador de paneles solares para hogares en Cuba</div>
+					</div>
+				</div>
+				<nav>
+					<button class="btn secondary">Guía rápida</button>
+				</nav>
+			</header>
+
+			<main>
+				<section class="hero" aria-labelledby="hero-title">
+					<h1 id="hero-title">Reduce tu factura eléctrica con energía solar</h1>
+					<p>Calcula de forma rápida cuántos paneles solares podrías necesitar según tus equipos domésticos y hábitos de uso. Ideal para hogares y pequeños negocios en Cuba.</p>
+					<div class="cta-row">
+						<button class="btn" onclick="document.getElementById('calc-split').focus()">Probar calculadora</button>
+						<button class="btn secondary">Ver consejos</button>
+					</div>
+
+					<div style="margin-top:18px">
+						<strong>Beneficios:</strong>
+						<ul style="margin:8px 0 0 18px;color:#374151">
+							<li>Ahorro en electricidad y mayor independencia energética</li>
+							<li>Estimaciones rápidas y fáciles de entender</li>
+						</ul>
+					</div>
+				</section>
+
+				<aside class="panel" aria-labelledby="calc-title">
+					<h3 id="calc-title">Calculadora Interactiva</h3>
+					<form id="calc-form" onsubmit="return false;">
+						<div class="grid">
+							<div class="field">
+								<label for="calc-split">Cantidad de equipos de aire acondicionado (Split)</label>
+								<input id="calc-split" type="number" min="0" value="1" />
+							</div>
+
+							<div class="field">
+								<label for="calc-fridge-hours">Horas de uso del refrigerador (por día)</label>
+								<input id="calc-fridge-hours" type="number" min="0" step="0.1" value="24" />
+							</div>
+
+							<div class="field">
+								<label for="calc-bulbs">Cantidad de bombillos</label>
+								<input id="calc-bulbs" type="number" min="0" value="5" />
+							</div>
+
+							<div class="field">
+								<label>&nbsp;</label>
+								<button id="calc-btn" class="btn" style="width:100%">Calcular Ahorro</button>
+							</div>
+
+							<div class="field full">
+								<div class="result" id="result" aria-live="polite">Introduce tus datos y pulsa "Calcular Ahorro".</div>
+								<div class="assumptions">
+									<strong>Supuestos:</strong>
+									<div class="note">Split: 1.2 kW por equipo, uso estimado 4 h/día. Refrigerador: 0.15 kW. Bombillos LED: 10 W, uso estimado 5 h/día. Producción por panel: ~4 kWh/día.</div>
+								</div>
+							</div>
+						</div>
+					</form>
+				</aside>
+			</main>
+
+			<footer>
+				© <span id="year"></span> EcoCalc — Estimaciones orientativas, no sustituyen un estudio técnico.
+			</footer>
+		</div>
+
+		<script>
+			// Parámetros y supuestos
+			const AC_POWER_KW = 1.2; // 1.2 kW por split
+			const FRIDGE_POWER_KW = 0.15; // 0.15 kW refrigerador
+			const BULB_POWER_KW = 0.01; // 10 W por bombillo
+			const AC_HOURS_DEFAULT = 4; // horas por día (supuesto)
+			const BULB_HOURS_DEFAULT = 5; // horas por día (supuesto)
+			const PANEL_DAILY_KWH = 4; // kWh producidos por panel/día (promedio)
+
+			const elSplit = document.getElementById('calc-split');
+			const elFridgeHours = document.getElementById('calc-fridge-hours');
+			const elBulbs = document.getElementById('calc-bulbs');
+			const btn = document.getElementById('calc-btn');
+			const resultEl = document.getElementById('result');
+
+			function formatNumber(n){ return Number(n).toLocaleString('es-ES'); }
+
+			btn.addEventListener('click', ()=>{
+				const splits = Math.max(0, Number(elSplit.value) || 0);
+				const fridgeHours = Math.max(0, Number(elFridgeHours.value) || 0);
+				const bulbs = Math.max(0, Number(elBulbs.value) || 0);
+
+				// Cálculo energético diario (kWh)
+				const acKwh = splits * AC_POWER_KW * AC_HOURS_DEFAULT;
+				const fridgeKwh = fridgeHours * FRIDGE_POWER_KW;
+				const bulbsKwh = bulbs * BULB_POWER_KW * BULB_HOURS_DEFAULT;
+
+				const totalDailyKwh = acKwh + fridgeKwh + bulbsKwh;
+
+				// Paneles necesarios (redondeo hacia arriba)
+				const panelsNeeded = Math.max(0, Math.ceil(totalDailyKwh / PANEL_DAILY_KWH));
+
+				resultEl.innerHTML = `Consumo estimado: <strong>${formatNumber(totalDailyKwh.toFixed(2))} kWh/día</strong>.<br>Paneles solares estimados necesarios: <strong>${panelsNeeded}</strong> panel(es).`;
+			});
+
+			// Footer year
+			document.getElementById('year').textContent = new Date().getFullYear();
+		</script>
+	</body>
+</html>
